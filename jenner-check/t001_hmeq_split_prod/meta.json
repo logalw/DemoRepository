@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_hmeq_split_prod",
+  "source_file": "synapse.sas",
+  "source_blob_sha": "254cd0cb8f331a34424b2cceb9aa050f7caed21e",
+  "source_commit": "87cc72edd4b591294b32ac079ad0783f1090d76f",
+  "notes": "Lines 97-112 of synapse.sas (train/test split and doubled prod table) run unchanged; sampsio.hmeq replaced by an 8-row inline sample and the sampsio/adls librefs point at the work library; a PROC PRINT was appended to show the result."
+}

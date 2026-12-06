@@ -1,0 +1,64 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* stand-in for the SAS sample library and the ADLS caslib, so the DATA steps run on their own */
+4          libname sampsio "%sysfunc(pathname(work))";
+NOTE: Library SAMPSIO assigned path=/tmp/work/r_4e7add6c3ba84ef7a598521884280c53/work/7c8695de-e515-4d23-b5b4-00643a7416fb.
+5          libname adls "%sysfunc(pathname(work))";
+NOTE: Library ADLS assigned path=/tmp/work/r_4e7add6c3ba84ef7a598521884280c53/work/7c8695de-e515-4d23-b5b4-00643a7416fb.
+6          data sampsio.hmeq;
+7             input Bad Loan Mortdue Value Reason $ Job $ YoJ Derog Delinq CLAge nInq CLNo DebtInc;
+8             datalines;
+17         ;
+18         run;
+NOTE: DATA SAMPSIO.HMEQ
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set SAMPSIO.HMEQ has 8 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+19
+20         data adls.hmeq_train adls.hmeq_test ;
+21            length RECORD_PK 8 ;
+22            set sampsio.hmeq ;
+23            record_pk+1 ;
+24            if _n_<=4172 then output adls.hmeq_train ;
+25            else output adls.hmeq_test ;
+26         run ;
+NOTE: DATA ADLS.HMEQ_TRAIN ADLS.HMEQ_TEST
+
+NOTE: Multi-output DATA step splits stream into: adls.hmeq_train adls.hmeq_test
+
+NOTE: There were 8 observations read from the data set SAMPSIO.HMEQ.
+NOTE: The data set ADLS.HMEQ_TRAIN has 8 observations and 14 variables.
+NOTE: The data set ADLS.HMEQ_TEST has 0 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+27
+28         data adls.hmeq_prod(drop=i) ;
+29            length RECORD_PK 8 ;
+30            set sampsio.hmeq ;
+31            do i=1 to 2 ;
+32               record_pk+1 ;
+33               output ;
+34            end ;
+35         run ;
+NOTE: DATA ADLS.HMEQ_PROD
+
+
+NOTE: There were 8 observations read from the data set SAMPSIO.HMEQ.
+NOTE: The data set ADLS.HMEQ_PROD has 16 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+36         proc print data=adls.hmeq_prod(obs=5); run;
+NOTE: PROC PRINT data=ADLS.HMEQ_PROD
+
+
+NOTE: There were 5 observations read from the data set ADLS.HMEQ_PROD.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
